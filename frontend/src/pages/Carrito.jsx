@@ -18,14 +18,27 @@ export default function Carrito() {
   const { crearPedido } = usePedidos();
   const { usuario } = useAuth();
   const navigate = useNavigate();
+
   const [mensaje, setMensaje] = useState("");
+  const [error, setError] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
-  function manejarConfirmarCompra() {
-    if (carrito.length === 0) return;
+  async function manejarConfirmarCompra() {
+    if (carrito.length === 0 || enviando) return;
 
-    crearPedido(carrito, usuario?.nombre || "Cliente");
-    vaciarCarrito();
-    setMensaje("Pedido enviado. Un vendedor lo confirmará a la brevedad.");
+    setEnviando(true);
+    setError("");
+    setMensaje("");
+
+    try {
+      await crearPedido(carrito, usuario?.nombre || "Cliente");
+      vaciarCarrito();
+      setMensaje("Pedido enviado. Un vendedor lo confirmará a la brevedad.");
+    } catch (err) {
+      setError(err.message || "No se pudo procesar el pedido. Intentá nuevamente.");
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -34,6 +47,7 @@ export default function Carrito() {
 
       <main className="carrito-contenedor">
         {mensaje && <p className="carrito-mensaje">{mensaje}</p>}
+        {error && <p className="carrito-mensaje">{error}</p>}
 
         {carrito.length === 0 ? (
           <div className="carrito-vacio">
@@ -73,6 +87,7 @@ export default function Carrito() {
                         <button
                           className="btn-cant"
                           onClick={() => disminuirCantidad(item.id)}
+                          disabled={enviando}
                         >
                           -
                         </button>
@@ -82,7 +97,7 @@ export default function Carrito() {
                         <button
                           className="btn-cant"
                           onClick={() => aumentarCantidad(item.id)}
-                          disabled={alcanzoTope}
+                          disabled={enviando || alcanzoTope}
                           title={
                             alcanzoTope
                               ? "Stock máximo alcanzado"
@@ -103,6 +118,7 @@ export default function Carrito() {
                       <button
                         className="btn-eliminar"
                         onClick={() => eliminarDelCarrito(item.id)}
+                        disabled={enviando}
                         title="Quitar producto"
                       >
                         🗑️
@@ -119,17 +135,23 @@ export default function Carrito() {
                 <button
                   className="btn-volver-outline"
                   onClick={() => navigate("/catalogo")}
+                  disabled={enviando}
                 >
                   Seguir comprando
                 </button>
-                <button className="btn-vaciar" onClick={vaciarCarrito}>
+                <button
+                  className="btn-vaciar"
+                  onClick={vaciarCarrito}
+                  disabled={enviando}
+                >
                   Vaciar carrito
                 </button>
                 <button
                   className="btn-confirmar-compra"
                   onClick={manejarConfirmarCompra}
+                  disabled={enviando}
                 >
-                  Confirmar pedido
+                  {enviando ? "Procesando..." : "Confirmar pedido"}
                 </button>
               </div>
             </div>
