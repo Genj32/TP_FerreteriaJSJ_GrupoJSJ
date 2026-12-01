@@ -1,22 +1,32 @@
 import { useState } from "react";
 import Header from "../components/Header";
 import ProductoCard from "../components/ProductoCard";
-import { useProductos } from "../context/ProductoContext"; 
+import { useProductos } from "../context/ProductoContext";
 import "./Catalogo.css";
 
 export default function Catalogo() {
-
   const { productos } = useProductos();
 
   const [busqueda, setBusqueda] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState("Todos");
 
-  const categorias = ["Todos", "Herramientas", "Construcción", "Pintura", "Sanitarios"];
+  const categorias = [
+    "Todos",
+    ...new Set(productos.map((p) => p.categoria).filter(Boolean)),
+  ];
+
+  const categoriaSeleccionada = categorias.includes(categoriaActiva)
+    ? categoriaActiva
+    : "Todos";
 
   const productosFiltrados = productos.filter((producto) => {
-    const coincideBusqueda = producto.nombre.toLowerCase().includes(busqueda.toLowerCase());
+    const coincideBusqueda = producto.nombre
+      .toLowerCase()
+      .includes(busqueda.toLowerCase());
 
-    const coincideCategoria = categoriaActiva === "Todos" || producto.categoria === categoriaActiva;
+    const coincideCategoria =
+      categoriaSeleccionada === "Todos" ||
+      producto.categoria === categoriaSeleccionada;
 
     return coincideBusqueda && coincideCategoria;
   });
@@ -26,34 +36,40 @@ export default function Catalogo() {
       <Header titulo="Ferretería" />
 
       <main>
-        <input 
+        <input
           type="text"
           placeholder="Buscar producto, marcas..."
           className="input-busqueda"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
-      
+
         <div className="filtros">
           {categorias.map((categoria) => (
             <button
               key={categoria}
-              className={categoriaActiva === categoria ? "filtro-activo" : ""}
+              className={
+                categoriaSeleccionada === categoria ? "filtro-activo" : ""
+              }
               onClick={() => setCategoriaActiva(categoria)}
             >
               {categoria}
             </button>
           ))}
         </div>
-          
+
         <div className="grilla-productos">
           {productosFiltrados.length > 0 ? (
             productosFiltrados.map((producto) => (
               <ProductoCard key={producto.id} producto={producto} />
             ))
           ) : (
-            <p className="mensaje-vacio" style={{ color: "var(--text-muted)", fontSize: "20px" }}>
-              No se encontraron productos que coincidan con la búsqueda o categoría seleccionada.
+            <p
+              className="mensaje-vacio"
+              style={{ color: "var(--text-muted)", fontSize: "20px" }}
+            >
+              No se encontraron productos que coincidan con la búsqueda o
+              categoría seleccionada.
             </p>
           )}
         </div>
