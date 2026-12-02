@@ -20,3 +20,4 @@ app.listen(PUERTO, () => {
 });
 
 app.use("/api", require("./src/routes/usuarioRoutes"));
+app.use("/api/productos", require("./src/routes/productoRoutes"));
