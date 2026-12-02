@@ -35,4 +35,46 @@ async function crear(usuarioId, items) {
   }
 }
 
-module.exports = { crear };
+async function confirmar(id) {
+  const conexion = await pool.getConnection();
+  try {
+    await conexion.beginTransaction();
+
+    // FOR UPDATE bloquea el pedido para que no se confirme dos veces a la vez
+    const [pedidos] = await conexion.query(
+      "SELECT estado FROM pedidos WHERE id = ? FOR UPDATE",
+      [id]
+    );
+    if (pedidos.length === 0) throw new Error("PEDIDO_NO_EXISTE");
+    if (pedidos[0].estado !== "pendiente") throw new Error("PEDIDO_YA_PROCESADO"); // A
+
+    const [items] = await conexion.query(
+      "SELECT producto_id, cantidad FROM pedido_items WHERE pedido_id = ?",
+      [id]
+    );
+
+    for (const item of items) {
+      const alcanzo = await productoModel.descontarStock(item.producto_id, item.cantidad, conexion); // B
+      if (!alcanzo) throw new Error("STOCK_INSUFICIENTE");
+    }
+
+    await conexion.query("UPDATE pedidos SET estado = 'confirmado' WHERE id = ?", [id]); // C
+    await conexion.commit();
+    return { id: Number(id), estado: "confirmado" };
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}
+
+async function rechazar(id) {
+  const [resultado] = await pool.query(
+    "UPDATE pedidos SET estado = 'rechazado' WHERE id = ? AND estado = 'pendiente'",
+    [id]
+  );
+  return resultado.affectedRows === 1;
+}
+
+module.exports = { crear, confirmar, rechazar };
