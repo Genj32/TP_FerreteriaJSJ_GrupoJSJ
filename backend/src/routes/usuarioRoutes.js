@@ -1,18 +1,21 @@
 const express = require("express");
 const router = express.Router();
+const authController = require("../controllers/authController");
 const usuarioController = require("../controllers/usuarioController");
 const { requireAuth, requireRole } = require("../middlewares/auth");
 
-// Rutas públicas de autenticación
-router.post("/register", usuarioController.register);
-router.post("/login", usuarioController.login);
-router.get("/refresh-token", usuarioController.refreshToken);
+const soloAdmin = [requireAuth, requireRole("administrador")];
 
-// CRUD de usuarios (protegido: solo administrador)
-router.get("/usuarios", requireAuth, requireRole("administrador"), usuarioController.index);
-router.get("/usuarios/:id", requireAuth, requireRole("administrador"), usuarioController.show);
-router.post("/usuarios", requireAuth, requireRole("administrador"), usuarioController.store);
-router.put("/usuarios/:id", requireAuth, requireRole("administrador"), usuarioController.update);
-router.delete("/usuarios/:id", requireAuth, requireRole("administrador"), usuarioController.destroy);
+// Autenticación
+router.post("/register", authController.registrar);
+router.post("/login", authController.iniciarSesion);
+router.get("/refresh-token", authController.renovarToken);
+
+// CRUD de usuarios (Solo Admin)
+router.get("/usuarios", soloAdmin, usuarioController.listar);
+router.get("/usuarios/:id", soloAdmin, usuarioController.obtenerPorId);
+router.post("/usuarios", soloAdmin, usuarioController.crear);
+router.put("/usuarios/:id", soloAdmin, usuarioController.actualizar);
+router.delete("/usuarios/:id", soloAdmin, usuarioController.eliminar);
 
 module.exports = router;

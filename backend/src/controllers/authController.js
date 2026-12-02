@@ -1,0 +1,57 @@
+const jwt = require("jsonwebtoken");
+const usuarioModel = require("../models/usuarioModel");
+const {
+  generarAccessToken,
+  generarRefreshToken,
+  extraerTokenBearer,
+} = require("../helpers/tokenHelper");
+
+exports.registrar = async (req, res) => {
+  const { nombre, email, contrasena } = req.body;
+  if (!nombre || !email || !contrasena) {
+    return res.status(400).json({ success: false, message: "Todos los campos son obligatorios" });
+  }
+
+  try {
+    const usuario = await usuarioModel.crear({ nombre, email, contrasena, rol: "cliente" });
+    res.status(201).json({ success: true, message: "Usuario registrado correctamente", usuario });
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ success: false, message: "Ya existe un usuario con ese email" });
+    }
+    res.status(500).json({ success: false, message: "Error al registrar usuario" });
+  }
+};
+
+exports.iniciarSesion = async (req, res) => {
+  try {
+    const usuario = await usuarioModel.validarLogin(req.body);
+    if (!usuario) {
+      return res.status(401).json({ success: false, message: "Credenciales incorrectas" });
+    }
+
+    res.json({
+      success: true,
+      message: "Inicio de sesión exitoso",
+      usuario,
+      accessToken: generarAccessToken(usuario),
+      refreshToken: generarRefreshToken(usuario),
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Error al iniciar sesión" });
+  }
+};
+
+exports.renovarToken = (req, res) => {
+  const token = extraerTokenBearer(req.headers.authorization);
+  if (!token) {
+    return res.status(401).json({ success: false, message: "Token no proporcionado o formato inválido" });
+  }
+
+  try {
+    const usuario = jwt.verify(token, process.env.JWT_REFRESH_TOKEN_SECRET);
+    res.json({ success: true, accessToken: generarAccessToken(usuario) });
+  } catch (error) {
+    res.status(401).json({ success: false, message: "Refresh token inválido o expirado" });
+  }
+};
