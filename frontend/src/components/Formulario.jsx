@@ -1,175 +1,150 @@
 import { useState, useEffect } from "react";
 import { useProductos } from "../context/ProductoContext";
+import { CamposProducto } from "./CamposProducto";
 import "./Formulario.css";
 
 export function Formulario({ onClose }) {
-    const { productos, crear, editar, productoEditando } = useProductos();
-    const [esNuevaCategoria, setEsNuevaCategoria] = useState(false);
+  const { productos, crear, editar, productoEditando, setProductoEditando } =
+    useProductos();
 
-    const categoriasExistentes = [
-        ...new Set(productos.map((p) => p.categoria).filter(Boolean)),
-    ];
+  const categoriasExistentes = Array.from(
+    new Set([
+      "Herramientas",
+      "Construcción",
+      "Pintura",
+      "Sanitarios",
+      ...productos.map((p) => p.categoria).filter(Boolean),
+    ])
+  );
 
-    const [producto, setProducto] = useState({
-        nombre: "",
-        categoria: "",
-        precio: "",
-        stock: "",
-        imagen: "",
-    });
+  const [nombre, setNombre] = useState("");
+  const [categoria, setCategoria] = useState("Herramientas");
+  const [nuevaCategoria, setNuevaCategoria] = useState("");
+  const [usandoNuevaCat, setUsandoNuevaCat] = useState(false);
+  const [precio, setPrecio] = useState("");
+  const [stock, setStock] = useState("");
+  const [imagen, setImagen] = useState("");
+  const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
 
-    useEffect(() => {
-        setEsNuevaCategoria(false);
-        if (productoEditando) {
-            setProducto(productoEditando);
-        } else {
-            setProducto({
-                nombre: "",
-                categoria: "",
-                precio: "",
-                stock: "",
-                imagen: "",
-            });
-        }
-    }, [productoEditando]);
+  useEffect(() => {
+    setNombre(productoEditando?.nombre || "");
+    setCategoria(productoEditando?.categoria || "Herramientas");
+    setUsandoNuevaCat(false);
+    setNuevaCategoria("");
+    setPrecio(productoEditando ? String(productoEditando.precio ?? "") : "");
+    setStock(productoEditando ? String(productoEditando.stock ?? "") : "");
+    setImagen(productoEditando?.imagen || "");
+    setError("");
+  }, [productoEditando]);
 
-    const handlerChange = (e) => {
-        setProducto({
-            ...producto,
-            [e.target.name]: e.target.value,
-        });
-    };
+  function cerrarFormulario() {
+    if (guardando) return;
+    setProductoEditando(null);
+    onClose();
+  }
 
-const handlerSubmit = (e) => {
+  async function manejarSubmit(e) {
     e.preventDefault();
+    if (guardando) return;
+    setError("");
 
-    const precioNum = Number(producto.precio);
-    const stockNum = Number(producto.stock);
+    const nombreLimpio = nombre.trim();
+    const categoriaFinal = usandoNuevaCat
+      ? nuevaCategoria.trim()
+      : categoria.trim();
+    const precioNum = Number(precio);
+    const stockNum = parseInt(stock, 10);
 
-    if (precioNum < 1 || stockNum < 1) {
-        alert("El precio y el stock deben ser mayores o iguales a 1.");
-        return;
+    if (!nombreLimpio || !categoriaFinal) {
+      setError("Completá el nombre y la categoría del producto.");
+      return;
+    }
+    if (Number.isNaN(precioNum) || precioNum <= 0) {
+      setError("Ingresá un precio válido mayor a 0.");
+      return;
+    }
+    if (Number.isNaN(stockNum) || stockNum < 0) {
+      setError("Ingresá un stock válido (0 o mayor).");
+      return;
     }
 
-    const productoAEnviar = {
-        ...producto,
-        categoria: producto.categoria.trim(),
-        precio: precioNum,
-        stock: stockNum,
+    const payload = {
+      nombre: nombreLimpio,
+      categoria: categoriaFinal,
+      precio: precioNum,
+      stock: stockNum,
+      imagen: imagen.trim() || null,
     };
 
-    if (productoEditando) {
-        editar(productoEditando.id, productoAEnviar);
-    } else {
-        crear(productoAEnviar);
+    setGuardando(true);
+    try {
+      if (productoEditando) {
+        await editar(productoEditando.id, payload);
+      } else {
+        await crear(payload);
+      }
+      setProductoEditando(null);
+      onClose();
+    } catch (err) {
+      setError(err.message || "Error al guardar el producto.");
+    } finally {
+      setGuardando(false);
     }
+  }
 
-    setEsNuevaCategoria(false);
-    setProducto({
-        nombre: "",
-        categoria: "",
-        precio: "",
-        stock: "",
-        imagen: "",
-    });
+  return (
+    <div className="modal-overlay" onClick={cerrarFormulario}>
+      <form
+        className="modal-box formulario-producto"
+        onSubmit={manejarSubmit}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3>{productoEditando ? "Editar Producto" : "Nuevo Producto"}</h3>
 
-    if (onClose) onClose();
-};
+        <CamposProducto
+          nombre={nombre}
+          setNombre={setNombre}
+          categoria={categoria}
+          setCategoria={setCategoria}
+          nuevaCategoria={nuevaCategoria}
+          setNuevaCategoria={setNuevaCategoria}
+          usandoNuevaCat={usandoNuevaCat}
+          setUsandoNuevaCat={setUsandoNuevaCat}
+          categoriasExistentes={categoriasExistentes}
+          precio={precio}
+          setPrecio={setPrecio}
+          stock={stock}
+          setStock={setStock}
+          imagen={imagen}
+          setImagen={setImagen}
+          guardando={guardando}
+        />
 
-    return (
-        <form onSubmit={handlerSubmit} className="admin-form">
-            <h2>{productoEditando ? "Editar Producto" : "Cargar Nuevo Producto"}</h2>
+        {error && <p className="login-error">{error}</p>}
 
-            <div>
-                <label>Nombre:</label>
-                <input
-                    type="text"
-                    name="nombre"
-                    value={producto.nombre}
-                    onChange={handlerChange}
-                    required
-                />
-            </div>
-
-            <div>
-                <label>Categoría:</label>
-                <select
-                    value={esNuevaCategoria ? "__nueva__" : producto.categoria}
-                    onChange={(e) => {
-                        if (e.target.value === "__nueva__") {
-                            setEsNuevaCategoria(true);
-                            setProducto({ ...producto, categoria: "" });
-                        } else {
-                            setEsNuevaCategoria(false);
-                            setProducto({ ...producto, categoria: e.target.value });
-                        }
-                    }}
-                    required
-                >
-                    <option value="" disabled>
-                        Seleccioná una categoría...
-                    </option>
-                    {categoriasExistentes.map((cat) => (
-                        <option key={cat} value={cat}>
-                            {cat}
-                        </option>
-                    ))}
-                    <option value="__nueva__">+ Nueva categoría...</option>
-                </select>
-
-                {esNuevaCategoria && (
-                    <input
-                        type="text"
-                        name="categoria"
-                        value={producto.categoria}
-                        onChange={handlerChange}
-                        placeholder="Escribí el nombre de la nueva categoría..."
-                        style={{ marginTop: "6px" }}
-                        required
-                        autoFocus
-                    />
-                )}
-            </div>
-
-            <div>
-                <label>Precio:</label>
-                <input
-                    type="number"
-                    name="precio"
-                    min="1"
-                    step="any"
-                    value={producto.precio}
-                    onChange={handlerChange}
-                    required
-                />
-            </div>
-
-            <div>
-                <label>Stock:</label>
-                <input
-                    type="number"
-                    name="stock"
-                    min="1"
-                    step="1"
-                    value={producto.stock}
-                    onChange={handlerChange}
-                    required
-                />
-            </div>
-
-            <div>
-                <label>URL de Imagen:</label>
-                <input
-                    type="text"
-                    name="imagen"
-                    value={producto.imagen}
-                    onChange={handlerChange}
-                />
-            </div>
-
-            <button type="submit">
-                {productoEditando ? "Actualizar Producto" : "Guardar Producto"}
-            </button>
-        </form>
-    );
+        <div className="modal-acciones">
+          <button
+            type="button"
+            className="btn-modal-secundario"
+            onClick={cerrarFormulario}
+            disabled={guardando}
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            className="btn-modal-primario"
+            disabled={guardando}
+          >
+            {guardando
+              ? "Guardando..."
+              : productoEditando
+              ? "Guardar cambios"
+              : "Crear producto"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }
