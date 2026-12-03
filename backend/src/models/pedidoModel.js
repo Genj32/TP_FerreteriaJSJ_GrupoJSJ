@@ -77,4 +77,26 @@ async function rechazar(id) {
   return resultado.affectedRows === 1;
 }
 
-module.exports = { crear, confirmar, rechazar };
+async function obtenerTodos() {
+  const [pedidos] = await pool.query(
+    `SELECT p.id, p.fecha, p.total, p.estado, u.nombre AS cliente
+     FROM pedidos p
+     LEFT JOIN usuarios u ON u.id = p.usuario_id
+     ORDER BY p.fecha DESC`
+  );
+
+  for (const pedido of pedidos) {
+    const [items] = await pool.query(
+      `SELECT i.producto_id, pr.nombre, i.cantidad, i.precio_unitario
+       FROM pedido_items i
+       JOIN productos pr ON pr.id = i.producto_id
+       WHERE i.pedido_id = ?`,
+      [pedido.id]
+    );
+    pedido.items = items;
+  }
+
+  return pedidos;
+}
+
+module.exports = { obtenerTodos, crear, confirmar, rechazar };
