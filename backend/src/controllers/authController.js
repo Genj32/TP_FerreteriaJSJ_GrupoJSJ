@@ -16,6 +16,7 @@ exports.registrar = async (req, res) => {
     const usuario = await usuarioModel.crear({ nombre, email, contrasena, rol: "cliente" });
     res.status(201).json({ success: true, message: "Usuario registrado correctamente", usuario });
   } catch (error) {
+    console.error(error);
     if (error.code === "ER_DUP_ENTRY") {
       return res.status(409).json({ success: false, message: "Ya existe un usuario con ese email" });
     }
