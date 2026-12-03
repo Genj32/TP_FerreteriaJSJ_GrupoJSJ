@@ -1,5 +1,5 @@
-import { useProductos } from "../context/ProductoContext";
-import { StockBadge } from "./StockBadge";
+import { useProductos } from "../../context/ProductoContext";
+import { StockBadge } from "../ui/StockBadge";
 
 export function AdminStockTab() {
   const { productos } = useProductos();

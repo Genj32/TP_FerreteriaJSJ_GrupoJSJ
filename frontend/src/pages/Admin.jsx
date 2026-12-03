@@ -1,12 +1,12 @@
 import { useState } from "react";
-import Header from "../components/Header";
+import Header from "../components/layout/Header";
 import { useProductos } from "../context/ProductoContext";
 import { usePedidos } from "../context/PedidoContext";
-import { InventarioKPIs } from "../components/InventarioKPIs";
-import { AdminProductosTab } from "../components/AdminProductosTab";
-import { AdminUsuariosTab } from "../components/AdminUsuariosTab";
-import { AdminStockTab } from "../components/AdminStockTab";
-import "../components/Formulario.css";
+import { InventarioKPIs } from "../components/ui/InventarioKPIs";
+import { AdminProductosTab } from "../components/admin/AdminProductosTab";
+import { AdminUsuariosTab } from "../components/admin/AdminUsuariosTab";
+import { AdminStockTab } from "../components/admin/AdminStockTab";
+import "../components/productos/Formulario.css";
 import "./Admin.css";
 
 export default function Admin() {

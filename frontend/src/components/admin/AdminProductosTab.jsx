@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useProductos } from "../context/ProductoContext";
-import { Formulario } from "./Formulario";
-import { StockBadge } from "./StockBadge";
+import { useProductos } from "../../context/ProductoContext";
+import { Formulario } from "../productos/Formulario";
+import { StockBadge } from "../ui/StockBadge";
 
 export function AdminProductosTab() {
   const { productos, borrar, setProductoEditando } = useProductos();

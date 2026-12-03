@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useProductos } from "../context/ProductoContext";
+import { useProductos } from "../../context/ProductoContext";
 import { CamposProducto } from "./CamposProducto";
 import "./Formulario.css";
 

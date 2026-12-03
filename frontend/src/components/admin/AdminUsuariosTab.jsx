@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useUsuarios } from "../context/UsuarioContext";
-import { useAuth } from "../context/AuthContext";
+import { useUsuarios } from "../../context/UsuarioContext";
+import { useAuth } from "../../context/AuthContext";
 import { FormularioUsuario } from "./FormularioUsuario";
 
 export function AdminUsuariosTab() {

@@ -1,4 +1,4 @@
-import { useCarrito } from "../context/CarritoContext";
+import { useCarrito } from "../../context/CarritoContext";
 import "./ProductoCard.css";
 import { useState } from "react";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useProductos } from "../context/ProductoContext";
+import { useProductos } from "../../context/ProductoContext";
 
 export function VentaMostradorForm() {
   const { productos, vender } = useProductos();

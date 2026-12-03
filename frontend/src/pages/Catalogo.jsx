@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Header from "../components/Header";
-import ProductoCard from "../components/ProductoCard";
+import Header from "../components/layout/Header";
+import ProductoCard from "../components/productos/ProductoCard";
 import { useProductos } from "../context/ProductoContext";
 import "./Catalogo.css";
 

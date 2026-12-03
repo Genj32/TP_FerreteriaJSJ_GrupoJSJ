@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StockBadge } from "./StockBadge";
+import { StockBadge } from "../ui/StockBadge";
 
 export function TablaInventarioVendedor({ productos }) {
   const [soloCritico, setSoloCritico] = useState(true);

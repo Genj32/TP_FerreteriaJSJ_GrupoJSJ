@@ -1,11 +1,11 @@
-import Header from "../components/Header";
+import Header from "../components/layout/Header";
 import { useProductos } from "../context/ProductoContext";
 import { usePedidos } from "../context/PedidoContext";
-import { InventarioKPIs } from "../components/InventarioKPIs";
-import { PedidosPendientesVendedor } from "../components/PedidosPendientesVendedor";
-import { VentaMostradorForm } from "../components/VentaMostradorForm";
-import { TablaInventarioVendedor } from "../components/TablaInventarioVendedor";
-import { HistorialPedidosVendedor } from "../components/HistorialPedidosVendedor";
+import { InventarioKPIs } from "../components/ui/InventarioKPIs";
+import { PedidosPendientesVendedor } from "../components/vendedor/PedidosPendientesVendedor";
+import { VentaMostradorForm } from "../components/vendedor/VentaMostradorForm";
+import { TablaInventarioVendedor } from "../components/vendedor/TablaInventarioVendedor";
+import { HistorialPedidosVendedor } from "../components/vendedor/HistorialPedidosVendedor";
 import "./Admin.css";
 import "./Vendedor.css";
 

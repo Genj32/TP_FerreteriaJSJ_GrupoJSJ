@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { ModalRecuperar } from "../components/ModalRecuperar";
-import { ModalRegistro } from "../components/ModalRegistro";
+import { ModalRecuperar } from "../components/auth/ModalRecuperar";
+import { ModalRegistro } from "../components/auth/ModalRegistro";
 import "./Login.css";
 
 export default function Login() {

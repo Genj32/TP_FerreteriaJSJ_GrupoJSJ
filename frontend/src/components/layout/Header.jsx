@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
-import { useAuth } from '../context/AuthContext';
-import { useCarrito } from '../context/CarritoContext';
+import { useAuth } from '../../context/AuthContext';
+import { useCarrito } from '../../context/CarritoContext';
 import "./Header.css";
 
 export default function Header({ titulo }) {

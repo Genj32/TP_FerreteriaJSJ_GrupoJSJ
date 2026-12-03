@@ -6,7 +6,7 @@ import Admin from "./pages/Admin";
 import Vendedor from "./pages/Vendedor";
 import Carrito from "./pages/Carrito";
 import MisPedidos from "./pages/MisPedidos";
-import RutaProtegida from "./components/RutaProtegida";
+import RutaProtegida from "./components/layout/RutaProtegida";
 import { useAuth } from "./context/AuthContext";
 import { ProductoProvider } from "./context/ProductoContext";
 

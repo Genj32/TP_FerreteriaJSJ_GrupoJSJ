@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Header from "../components/Header";
+import Header from "../components/layout/Header";
 import { useCarrito } from "../context/CarritoContext";
 import { usePedidos } from "../context/PedidoContext";
 import { useAuth } from "../context/AuthContext";

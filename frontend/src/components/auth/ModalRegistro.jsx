@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useUsuarios } from "../context/UsuarioContext";
-import { apiFetch } from "../services/api";
+import { useUsuarios } from "../../context/UsuarioContext";
+import { apiFetch } from "../../services/api";
 
 export function ModalRegistro({ onClose, onRegistroExitoso }) {
   const { usuarios, crearUsuario } = useUsuarios();

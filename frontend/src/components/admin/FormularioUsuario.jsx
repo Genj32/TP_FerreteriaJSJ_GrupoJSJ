@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { useUsuarios } from "../context/UsuarioContext";
-import "./Formulario.css";
+import { useUsuarios } from "../../context/UsuarioContext";
+import "../productos/Formulario.css";
 
 export function FormularioUsuario({ onClose }) {
   const { crearUsuario, editarUsuario, usuarioEditando } = useUsuarios();

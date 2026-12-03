@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useProductos } from "../context/ProductoContext";
-import { usePedidos } from "../context/PedidoContext";
+import { useProductos } from "../../context/ProductoContext";
+import { usePedidos } from "../../context/PedidoContext";
 
 export function PedidosPendientesVendedor() {
   const { venderCarrito } = useProductos();
