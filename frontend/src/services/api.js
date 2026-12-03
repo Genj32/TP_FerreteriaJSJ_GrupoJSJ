@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8888";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 export async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem("accessToken");
@@ -17,7 +17,14 @@ export async function apiFetch(endpoint, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || `Error en la petición (${response.status})`);
+    if (response.status === 401 && endpoint !== "/login") {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("usuario");
+    }
+    throw new Error(
+      data.message || data.error || `Error en la petición (${response.status})`
+    );
   }
 
   return data;
