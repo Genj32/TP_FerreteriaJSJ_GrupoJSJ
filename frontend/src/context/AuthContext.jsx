@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from "react";
-import { apiFetch } from "../services/api";
+import { loginRequest, registerRequest } from "../services/authService";
 
 const AuthContext = createContext(null);
 
@@ -15,25 +15,15 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     try {
-      const data = await apiFetch("/login", {
-        method: "POST",
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          contrasena: password,
-        }),
-      });
-
+      const data = await loginRequest(email, password);
       const accessToken = data.accessToken || data.token;
-      const refreshToken = data.refreshToken || null;
       const userData = data.usuario || data.user;
 
-      if (!accessToken || !userData) {
-        return false;
-      }
+      if (!accessToken || !userData) return false;
 
       localStorage.setItem("accessToken", accessToken);
-      if (refreshToken) {
-        localStorage.setItem("refreshToken", refreshToken);
+      if (data.refreshToken) {
+        localStorage.setItem("refreshToken", data.refreshToken);
       }
       localStorage.setItem("usuario", JSON.stringify(userData));
 
@@ -41,6 +31,15 @@ export function AuthProvider({ children }) {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  async function registrar(datos) {
+    try {
+      const data = await registerRequest(datos);
+      return { ok: true, data };
+    } catch (error) {
+      return { ok: false, message: error.message || "Error al registrar usuario" };
     }
   }
 
@@ -52,7 +51,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, login, logout }}>
+    <AuthContext.Provider value={{ usuario, login, registrar, logout }}>
       {children}
     </AuthContext.Provider>
   );

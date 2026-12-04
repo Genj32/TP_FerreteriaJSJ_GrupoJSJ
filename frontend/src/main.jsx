@@ -11,15 +11,15 @@ import { CarritoProvider } from './context/CarritoContext'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <UsuarioProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <UsuarioProvider>
           <PedidoProvider>
             <CarritoProvider>
               <App />
             </CarritoProvider>
           </PedidoProvider>
-        </AuthProvider>
-      </UsuarioProvider>
+        </UsuarioProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )
