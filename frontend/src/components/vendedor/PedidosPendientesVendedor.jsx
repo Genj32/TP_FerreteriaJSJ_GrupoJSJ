@@ -3,7 +3,7 @@ import { useProductos } from "../../context/ProductoContext";
 import { usePedidos } from "../../context/PedidoContext";
 
 export function PedidosPendientesVendedor() {
-  const { venderCarrito } = useProductos();
+  const { recargarProductos } = useProductos();
   const { pedidos, cambiarEstado } = usePedidos();
 
   const [mensajePedido, setMensajePedido] = useState("");
@@ -16,14 +16,10 @@ export function PedidosPendientesVendedor() {
     setProcesandoId(pedido.id);
     setMensajePedido("");
 
-    try {
-      const ok = await venderCarrito(pedido.items);
-      if (ok) {
-        await cambiarEstado(pedido.id, "confirmado");
-        setMensajePedido("Pedido confirmado y stock descontado");
-      } else {
-        setMensajePedido("No hay stock suficiente para confirmar este pedido");
-      }
+      try {
+      await cambiarEstado(pedido.id, "confirmado");
+      await recargarProductos();
+      setMensajePedido("Pedido confirmado y stock descontado");
     } catch (err) {
       setMensajePedido(err.message || "No se pudo confirmar el pedido");
     } finally {
