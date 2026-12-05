@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useProductos } from "../../context/ProductoContext";
+import { usePedidos } from "../../context/PedidoContext";
+
 
 export function VentaMostradorForm() {
-  const { productos, vender } = useProductos();
+  const { productos, recargarProductos } = useProductos();
+  const { venderEnMostrador } = usePedidos();
 
   const [productoId, setProductoId] = useState("");
   const [cantidad, setCantidad] = useState(1);
@@ -16,15 +19,18 @@ export function VentaMostradorForm() {
     setVendiendo(true);
     setMensaje("");
 
-    try {
-      const ok = await vender(parseInt(productoId, 10), parseInt(cantidad, 10));
-      if (ok) {
-        setMensaje("Venta realizada con éxito");
-        setProductoId("");
-        setCantidad(1);
-      } else {
-        setMensaje("Error: cantidad inválida o stock insuficiente");
+        try {
+      const id = parseInt(productoId, 10);
+      const unidades = Number(cantidad);
+      if (!id || !Number.isInteger(unidades) || unidades < 1) {
+        setMensaje("Elegí un producto y una cantidad válida");
+        return;
       }
+      await venderEnMostrador(id, unidades);
+      await recargarProductos();
+      setMensaje("Venta realizada con éxito");
+      setProductoId("");
+      setCantidad(1);
     } catch (err) {
       setMensaje(err.message || "Error al registrar la venta");
     } finally {

@@ -56,14 +56,27 @@ export function PedidoProvider({ children }) {
     });
     await cargarPedidos();
   }
-
   async function cambiarEstado(id, nuevoEstado) {
     const accion = nuevoEstado === "confirmado" ? "confirmar" : "rechazar";
     await apiFetch(`/pedidos/${id}/${accion}`, { method: "PUT" });
     await cargarPedidos();
   }
-    return (
-    <PedidoContext.Provider value={{ pedidos, crearPedido, cambiarEstado }}>
+
+  async function venderEnMostrador(productoId, cantidad) {
+    const pedido = await apiFetch("/pedidos", {
+      method: "POST",
+      body: JSON.stringify({ items: [{ productoId, cantidad }] }),
+    });
+    try {
+      await cambiarEstado(pedido.id, "confirmado");
+    } catch (error) {
+      await cambiarEstado(pedido.id, "rechazado");
+      throw error;
+    }
+  }
+
+  return (
+    <PedidoContext.Provider value={{ pedidos, crearPedido, cambiarEstado, venderEnMostrador }}>
       {children}
     </PedidoContext.Provider>
   );
