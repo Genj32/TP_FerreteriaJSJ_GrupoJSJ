@@ -57,57 +57,6 @@ export function ProductoProvider({ children }) {
     return actualizado;
   }
 
-  async function vender(id, cantidad) {
-    const producto = productos.find((p) => p.id === id);
-    if (!producto || cantidad < 1 || cantidad > producto.stock) {
-      return false;
-    }
-
-    const actualizado = await apiFetch(`/productos/${id}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        nombre: producto.nombre,
-        categoria: producto.categoria,
-        precio: Number(producto.precio),
-        stock: Number(producto.stock) - cantidad,
-        imagen: producto.imagen || null,
-      }),
-    });
-
-    setProductos((prev) =>
-      prev.map((p) => (p.id === id ? actualizado : p))
-    );
-    return true;
-  }
-
-  async function venderCarrito(items) {
-    const hayStock = items.every((item) => {
-      const producto = productos.find((p) => p.id === item.id);
-      return producto && item.cantidad <= producto.stock;
-    });
-
-    if (!hayStock) {
-      return false;
-    }
-
-    for (const item of items) {
-      const producto = productos.find((p) => p.id === item.id);
-      await apiFetch(`/productos/${item.id}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          nombre: producto.nombre,
-          categoria: producto.categoria,
-          precio: Number(producto.precio),
-          stock: Number(producto.stock) - item.cantidad,
-          imagen: producto.imagen || null,
-        }),
-      });
-    }
-
-    await cargarProductos();
-    return true;
-  }
-
   return (
     <ProductoContext.Provider
       value={{
@@ -118,8 +67,6 @@ export function ProductoProvider({ children }) {
         crear,
         borrar,
         editar,
-        vender,
-        venderCarrito,
         productoEditando,
         setProductoEditando,
       }}
