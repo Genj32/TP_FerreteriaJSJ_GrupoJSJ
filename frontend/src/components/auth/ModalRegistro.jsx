@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useUsuarios } from "../../context/UsuarioContext";
-import { apiFetch } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 
 export function ModalRegistro({ onClose, onRegistroExitoso }) {
-  const { usuarios, crearUsuario } = useUsuarios();
+  const { registrar } = useAuth();
 
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -30,45 +29,18 @@ export function ModalRegistro({ onClose, onRegistroExitoso }) {
     }
 
     setCargando(true);
+    const resultado = await registrar({
+      nombre: nombreLimpio,
+      email: emailLimpio,
+      password: passLimpia,
+    });
+    setCargando(false);
 
-    try {
-      await apiFetch("/register", {
-        method: "POST",
-        body: JSON.stringify({
-          nombre: nombreLimpio,
-          email: emailLimpio,
-          contrasena: passLimpia,
-        }),
-      });
-    } catch (err) {
-      const esErrorDeRed =
-        err instanceof TypeError ||
-        err.message.toLowerCase().includes("failed to fetch");
-
-      if (!esErrorDeRed) {
-        setError(err.message);
-        setCargando(false);
-        return;
-      }
-
-      const existeLocal = usuarios.some(
-        (u) => u.email.toLowerCase() === emailLimpio
-      );
-      if (existeLocal) {
-        setError("Ese email ya está registrado.");
-        setCargando(false);
-        return;
-      }
-
-      crearUsuario({
-        nombre: nombreLimpio,
-        email: emailLimpio,
-        password: passLimpia,
-        rol: "cliente",
-      });
+    if (!resultado.ok) {
+      setError(resultado.message);
+      return;
     }
 
-    setCargando(false);
     onRegistroExitoso(emailLimpio, passLimpia);
   }
 
