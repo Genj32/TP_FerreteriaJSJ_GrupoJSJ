@@ -77,14 +77,19 @@ async function rechazar(id) {
   return resultado.affectedRows === 1;
 }
 
-async function obtenerTodos() {
+// Sin usuarioId trae todos los pedidos; con usuarioId, solo los de ese usuario
+async function obtenerTodos(usuarioId) {
+  const filtro = usuarioId ? "WHERE p.usuario_id = ?" : "";
+
   const [pedidos] = await pool.query(
     `SELECT p.id, p.fecha, p.total, p.estado, u.nombre AS cliente
      FROM pedidos p
      LEFT JOIN usuarios u ON u.id = p.usuario_id
-     ORDER BY p.fecha DESC`
+     ${filtro}
+     ORDER BY p.fecha DESC`,
+    usuarioId ? [usuarioId] : []
   );
-
+  
   for (const pedido of pedidos) {
     const [items] = await pool.query(
       `SELECT i.producto_id, pr.nombre, i.cantidad, i.precio_unitario
@@ -98,5 +103,6 @@ async function obtenerTodos() {
 
   return pedidos;
 }
+
 
 module.exports = { obtenerTodos, crear, confirmar, rechazar };

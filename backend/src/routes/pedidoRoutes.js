@@ -5,6 +5,8 @@ const { requireAuth, requireRole } = require("../middlewares/auth");
 
 // Cualquier usuario logueado puede hacer un pedido
 router.post("/", requireAuth, pedidoController.crear);
+// Cada usuario ve solamente sus pedidos
+router.get("/mios", requireAuth, pedidoController.listarMios);
 
 // Solo vendedor o administrador
 router.get("/", requireAuth, requireRole("vendedor", "administrador"), pedidoController.listar);

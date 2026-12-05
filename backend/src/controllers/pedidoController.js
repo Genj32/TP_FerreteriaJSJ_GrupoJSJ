@@ -8,6 +8,16 @@ async function listar(req, res) {
     res.status(500).json({ mensaje: "Error al obtener los pedidos" });
   }
 }
+async function listarMios(req, res) {
+  try {
+    const pedidos = await pedidoModel.obtenerTodos(req.user.id);
+    res.status(200).json(pedidos);
+  } catch (error) {
+    res.status(500).json({ mensaje: "Error al obtener tus pedidos" });
+  }
+}
+
+
 
 async function crear(req, res) {
   try {
@@ -60,4 +70,4 @@ async function rechazar(req, res) {
     res.status(500).json({ mensaje: "Error al rechazar el pedido" });
   }
 }
-module.exports = { listar, crear, confirmar, rechazar };
+module.exports = { listar, listarMios, crear, confirmar, rechazar };
