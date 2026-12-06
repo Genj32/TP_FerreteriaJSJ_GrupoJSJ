@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { LoginForm } from "../components/auth/LoginForm";
 import { ModalRecuperar } from "../components/auth/ModalRecuperar";
 import { ModalRegistro } from "../components/auth/ModalRegistro";
 import "./Login.css";
@@ -51,55 +52,17 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <form className="login-card" onSubmit={manejarSubmit}>
-        <img src="/img/logo.png" alt="JSJ" className="login-logo" />
-        <h2>Iniciar sesión</h2>
-
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <label htmlFor="password">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          placeholder="Contraseña"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        {error && <p className="login-error">{error}</p>}
-        {mensajeExito && <p className="login-exito">{mensajeExito}</p>}
-
-        <button type="submit">Ingresar</button>
-
-        <p className="login-links">
-          <button
-            type="button"
-            className="link-boton"
-            onClick={() => setModalRecuperar(true)}
-          >
-            ¿Olvidaste tu contraseña?
-          </button>
-        </p>
-        <p className="login-links">
-          ¿No tienes una cuenta?{" "}
-          <button
-            type="button"
-            className="link-boton"
-            onClick={() => setModalRegistro(true)}
-          >
-            Regístrate
-          </button>
-        </p>
-      </form>
+      <LoginForm
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        error={error}
+        mensajeExito={mensajeExito}
+        onSubmit={manejarSubmit}
+        onAbrirRecuperar={() => setModalRecuperar(true)}
+        onAbrirRegistro={() => setModalRegistro(true)}
+      />
 
       {modalRecuperar && (
         <ModalRecuperar onClose={() => setModalRecuperar(false)} />
