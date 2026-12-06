@@ -1,111 +1,118 @@
-🛠️ Ferretería JSJ
+# Ferretería JSJ
 
-Aplicación web (SPA) desarrollada para gestionar el inventario, los usuarios y las ventas online de una ferretería. Cuenta con inicio de sesión y vistas diferenciadas según el rol de cada usuario: Administrador, Vendedor y Cliente.
+Sistema web de ventas y gestión de inventario desarrollado como trabajo final para la materia **Plataformas de Desarrollo** (Escuela Da Vinci).
 
-👥 Equipo
+La aplicación cubre el circuito completo de una ferretería: desde la compra online por parte de los clientes hasta la preparación de pedidos, ventas en mostrador y control de stock para el equipo interno.
 
-Grupo: JSJ
+---
 
-Institución: Escuela Da Vinci — Analista de Sistemas
+## Stack tecnológico
 
-Materia: Plataformas de Desarrollo (2do Parcial)
+* **Frontend:** React, React Router, Vite y CSS puro (tema oscuro).
+* **Backend:** Node.js con Express.
+* **Base de datos:** MySQL (`mysql2`).
+* **Autenticación y seguridad:** JWT (`accessToken` y `refreshToken`) con contraseñas hasheadas mediante `bcryptjs` y rutas protegidas por rol.
 
-Comisión: ACN4BV
+---
 
-Integrantes:
+## ¿Qué puede hacer cada rol?
 
-Juan Manuel Cappi
+### Cliente
+* Registrarse e iniciar sesión manteniendo la sesión activa al recargar la página.
+* Buscar productos por nombre y filtrar el catálogo por categorías.
+* Armar un carrito respetando el stock real disponible en base de datos y confirmar pedidos.
+* Revisar el estado de sus compras desde la sección **Mis pedidos**.
 
-Santiago Gomez Pereyra
+### Vendedor
+* Ver un resumen rápido del estado del inventario.
+* Aprobar o rechazar pedidos pendientes de clientes (al confirmar, el stock se descuenta automáticamente).
+* Registrar ventas directas en mostrador y consultar el historial de operaciones.
 
-Jonathan Gennari
+### Administrador
+* Crear, editar y eliminar productos y categorías.
+* Gestionar usuarios y asignar roles (con validación para evitar que un administrador borre su propia cuenta).
+* Controlar los productos con stock bajo ($\le 10$ unidades) para reponer mercadería a tiempo.
+
+---
+
+## Estructura del proyecto
+
+```text
+├── backend/
+│   ├── sql/                # Scripts para crear tablas (01_schema.sql) y cargar datos (02_datos.sql)
+│   ├── src/
+│   │   ├── controllers/    # Lógica de auth, productos, usuarios y pedidos
+│   │   ├── middlewares/    # Verificación de tokens JWT y roles
+│   │   ├── models/         # Consultas SQL a MySQL
+│   │   └── routes/         # Endpoints de la API (/api/...)
+│   ├── app.js              # Configuración y arranque de Express
+│   └── db.js               # Pool de conexión a MySQL
+├── frontend/
+│   ├── public/             # Imágenes de productos y logo
+│   └── src/
+│       ├── components/     # Componentes separados por módulo (admin, auth, carrito, layout, productos, ui, vendedor)
+│       ├── context/        # Estado global con React Context
+│       ├── pages/          # Pantallas de la aplicación y vista 404
+│       └── services/       # Cliente HTTP centralizado (api.js)
+└── README.md
+```
+
+## Cómo levantarlo en local
+
+### Base de datos (MySQL)
+Abrí MySQL Workbench (o el cliente que uses).
+
+* Ejecutá backend/sql/01_schema.sql para crear la base ferreteria_jsj y sus tablas.
+
+* Ejecutá backend/sql/02_datos.sql para cargar los productos y usuarios iniciales.
+
+### Backend
+  * Entrá a la carpeta backend e instalá las dependencias:
+      cd backend
+      npm install
+     
+  * Creá un archivo .env adentro de backend/ con tus datos de conexión:
+      PORT=3000
+      DB_HOST=localhost
+      DB_USER=root
+      DB_PASSWORD=tu_password
+      DB_NAME=ferreteria_jsj
+      JWT_SECRET=tu_clave_secreta
+      JWT_REFRESH_SECRET=tu_clave_refresh
+  
+  * Iniciá el servidor:
+      npm run dev
+
+### Frontend
+   * En otra terminal, entrá a frontend e instalá los paquetes:
+      cd frontend
+      pnpm install
+
+  * Asegurate de tener el archivo frontend/.env con la URL del backend:
+      VITE_API_URL=http://localhost:3000/api
+
+  * Levantá el proyecto:
+      pnpm run dev
+
+  * Abrí http://localhost:5173 en el navegador.
 
 
+## Usuarios de prueba
 
-✨ ¿Qué se puede hacer en la aplicación?
+### Administrador:
+  * admin@jsj.com
+  * admin123
+  
+### Vendedor:
+  * vendedor@jsj.com
+  * vendedor123
+  
+### Cliente:
+  * cliente@jsj.com
+  * cliente123
 
-🧑💼 Administrador
-Ver un resumen del negocio: productos activos, artículos con stock crítico y valorización total del inventario.
-Agregar, editar y eliminar productos, y filtrar los que tienen bajo stock (10 unidades o menos).
-Crear, editar y eliminar usuarios del sistema. Los usuarios nuevos pueden iniciar sesión al instante.
-El administrador no puede eliminarse a sí mismo por error.
-
-🧾 Vendedor
-Ver los pedidos pendientes que hicieron los clientes, con el detalle y el total de cada uno.
-Confirmar un pedido (se descuenta el stock) o rechazarlo. Si no hay stock suficiente, el sistema avisa y el pedido queda pendiente.
-Registrar ventas de mostrador eligiendo producto y cantidad.
-Consultar el historial de pedidos y el total vendido (solo cuentan los confirmados).
-
-🛒 Cliente
-Explorar el catálogo, buscar por nombre y filtrar por categoría.
-Agregar productos al carrito eligiendo la cantidad, sin superar el stock disponible.
-Confirmar el pedido: queda pendiente hasta que un vendedor lo confirme o rechace.
-Ver el estado de sus pedidos en 📦 Mis pedidos.
-
-
-🔐 Usuarios de prueba
-
-Rol	Email	Contraseña
-
-Administrador	admin@jsj.com	admin123
-
-Vendedor	vendedor@jsj.com	vendedor123
-
-Cliente	cliente@jsj.com	cliente123
-
-
-🔄 Flujo de un pedido
-
-El cliente arma su carrito y toca Confirmar pedido.
-
-El pedido se crea con estado pendiente (todavía no se toca el stock).
-
-El vendedor lo ve en su panel y lo confirma (se descuenta el stock) o lo rechaza.
-
-El cliente ve el resultado en Mis pedidos.
-
-🛠️ Tecnologías utilizadas
-
-React 19 + Vite
-
-React Router (rutas y rutas protegidas por rol)
-
-Context API (sesión, usuarios, productos, carrito y pedidos)
-
-JavaScript y CSS
-
-pnpm
-
-
-
-⚙️ Cómo ejecutar el proyecto
-
-Abrir una terminal e ingresar a la carpeta del frontend:
-
-bash
-
-cd frontend
-
-Instalar las dependencias:
-
-bash
-
-pnpm install
-
-Iniciar el servidor de desarrollo:
-
-bash
-
-pnpm run dev
-
-Abrir en el navegador la dirección que muestra la terminal (normalmente http://localhost:5173).
-
-Para generar la versión de producción: pnpm run build.
-
-⚠️ Limitaciones actuales
-
-Es un proyecto solo frontend: los datos están en el código (src/data) y se manejan en memoria.
-
-Al recargar la página (F5) se pierde la sesión, los pedidos y los cambios de stock. Hay que navegar con los links de la aplicación, no escribiendo la URL.
-
-Backend y base de datos quedan como siguiente etapa del proyecto.
+## Integrantes:
+  * Jonathan Gennari
+  * Juan Manuel Cappi
+  * Santiago Gomez Pereyra
+  
