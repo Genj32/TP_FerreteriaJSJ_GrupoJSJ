@@ -6,6 +6,7 @@ import Admin from "./pages/Admin";
 import Vendedor from "./pages/Vendedor";
 import Carrito from "./pages/Carrito";
 import MisPedidos from "./pages/MisPedidos";
+import Pagina404 from "./pages/Pagina404";
 import RutaProtegida from "./components/layout/RutaProtegida";
 import { useAuth } from "./context/AuthContext";
 import { ProductoProvider } from "./context/ProductoContext";
@@ -76,6 +77,8 @@ function App() {
             </RutaProtegida>
           }
         />
+
+        <Route path="*" element={<Pagina404 />} />
       </Routes>
     </ProductoProvider>
   );
