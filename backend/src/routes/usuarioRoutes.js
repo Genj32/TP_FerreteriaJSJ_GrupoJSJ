@@ -9,7 +9,7 @@ const soloAdmin = [requireAuth, requireRole("administrador")];
 // Autenticación
 router.post("/register", authController.registrar);
 router.post("/login", authController.iniciarSesion);
-router.get("/refresh-token", authController.renovarToken);
+router.post("/refresh-token", authController.renovarToken);
 
 // CRUD de usuarios (Solo Admin)
 router.get("/usuarios", soloAdmin, usuarioController.listar);
