@@ -10,5 +10,8 @@ INSERT INTO productos (nombre, categoria, precio, stock, imagen) VALUES
 ('Grifería Monocomando Cocina', 'Sanitarios', 45000, 12, '/img/productos/griferia.png'),
 ('Caja de Tornillos Autoperforantes x100', 'Sanitarios', 6500, 25, '/img/productos/tornillos.png');
 
--- Los usuarios NO se cargan acá: sus contraseñas van hasheadas (bcrypt)
--- y se crean con un script de Node en un paso posterior.
+-- Usuarios iniciales (claves: admin123, vendedor123, cliente123)
+INSERT INTO usuarios (nombre, email, contrasena, rol) VALUES
+('Administrador JSJ', 'admin@jsj.com', '$2b$10$HpbVPbipBfFN90RpH5UGMOaIHGFxsMFKDFL0P6W9aAuCsxv94jsWy', 'administrador'),
+('Vendedor JSJ', 'vendedor@jsj.com', '$2b$10$UyuJOaEguAtoNkpDPktrneYgKfgV5Bk.4qRSWuWFKGMwlQWv1/UIC', 'vendedor'),
+('Cliente JSJ', 'cliente@jsj.com', '$2b$10$Tmm/fhlpC5Lzu1QbQY/pS.Rk1nRA5oCNCy2dQ8N7Ik4i4Z/mwNEqG', 'cliente');
