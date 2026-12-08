@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const usuarioModel = require("../models/usuarioModel");
+const { validarDatosUsuario } = require("../helpers/validacionUsuario");
 const {
   generarAccessToken,
   generarRefreshToken,
@@ -7,13 +8,13 @@ const {
 } = require("../helpers/tokenHelper");
 
 exports.registrar = async (req, res) => {
-  const { nombre, email, contrasena } = req.body;
-  if (!nombre || !email || !contrasena) {
-    return res.status(400).json({ success: false, message: "Todos los campos son obligatorios" });
+  const validacion = validarDatosUsuario(req.body, { esEdicion: false, validarRol: false });
+  if (!validacion.valido) {
+    return res.status(400).json({ success: false, message: validacion.message });
   }
 
   try {
-    const usuario = await usuarioModel.crear({ nombre, email, contrasena, rol: "cliente" });
+    const usuario = await usuarioModel.crear(validacion.datos);
     res.status(201).json({ success: true, message: "Usuario registrado correctamente", usuario });
   } catch (error) {
     console.error(error);
@@ -25,8 +26,16 @@ exports.registrar = async (req, res) => {
 };
 
 exports.iniciarSesion = async (req, res) => {
+  const { email, contrasena } = req.body;
+  if (!email || !contrasena) {
+    return res.status(400).json({ success: false, message: "Email y contraseña son obligatorios" });
+  }
+
   try {
-    const usuario = await usuarioModel.validarLogin(req.body);
+    const usuario = await usuarioModel.validarLogin({
+      email: email.trim().toLowerCase(),
+      contrasena,
+    });
     if (!usuario) {
       return res.status(401).json({ success: false, message: "Credenciales incorrectas" });
     }
@@ -44,7 +53,9 @@ exports.iniciarSesion = async (req, res) => {
 };
 
 exports.renovarToken = (req, res) => {
-  const token = extraerTokenBearer(req.headers.authorization);
+  const token =
+    extraerTokenBearer(req.headers.authorization) || req.body?.refreshToken;
+
   if (!token) {
     return res.status(401).json({ success: false, message: "Token no proporcionado o formato inválido" });
   }

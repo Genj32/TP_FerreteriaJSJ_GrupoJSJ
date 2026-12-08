@@ -1,4 +1,5 @@
 const usuarioModel = require("../models/usuarioModel");
+const { validarDatosUsuario } = require("../helpers/validacionUsuario");
 
 exports.listar = async (req, res) => {
   try {
@@ -20,8 +21,13 @@ exports.obtenerPorId = async (req, res) => {
 };
 
 exports.crear = async (req, res) => {
+  const validacion = validarDatosUsuario(req.body, { esEdicion: false, validarRol: true });
+  if (!validacion.valido) {
+    return res.status(400).json({ success: false, message: validacion.message });
+  }
+
   try {
-    const usuario = await usuarioModel.crear(req.body);
+    const usuario = await usuarioModel.crear(validacion.datos);
     res.status(201).json({ success: true, message: "Usuario creado correctamente", usuario });
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {
@@ -32,8 +38,13 @@ exports.crear = async (req, res) => {
 };
 
 exports.actualizar = async (req, res) => {
+  const validacion = validarDatosUsuario(req.body, { esEdicion: true, validarRol: true });
+  if (!validacion.valido) {
+    return res.status(400).json({ success: false, message: validacion.message });
+  }
+
   try {
-    const actualizado = await usuarioModel.actualizar(req.params.id, req.body);
+    const actualizado = await usuarioModel.actualizar(req.params.id, validacion.datos);
     if (!actualizado) return res.status(404).json({ success: false, message: "El usuario no existe" });
     res.json({ success: true, message: "Usuario actualizado correctamente" });
   } catch (error) {
