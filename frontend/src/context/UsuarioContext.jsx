@@ -15,17 +15,17 @@ export function UsuarioProvider({ children }) {
   const [usuarioEditando, setUsuarioEditando] = useState(null);
   const [cargando, setCargando] = useState(false);
 
-  async function cargarUsuarios() {
-    setCargando(true);
-    try {
-      const data = await obtenerUsuariosRequest();
-      setUsuarios(Array.isArray(data) ? data : data.usuarios || []);
-    } catch (error) {
-      console.error("Error al cargar usuarios:", error.message);
-    } finally {
-      setCargando(false);
-    }
+async function cargarUsuarios() {
+  setCargando(true);
+  try {
+    const data = await obtenerUsuariosRequest();
+    setUsuarios(Array.isArray(data) ? data : data.results || data.usuarios || []);
+  } catch (error) {
+    console.error("Error al cargar usuarios:", error.message);
+  } finally {
+    setCargando(false);
   }
+}
 
   useEffect(() => {
     if (usuario?.rol === "administrador") {
