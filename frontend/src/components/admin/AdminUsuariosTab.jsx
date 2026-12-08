@@ -11,12 +11,18 @@ export function AdminUsuariosTab() {
   const [eliminandoId, setEliminandoId] = useState(null);
   const [error, setError] = useState("");
 
-async function manejarBorrar(id) {
-    if (eliminandoId !== null || id === usuarioActual?.id) return;
-    setEliminandoId(id);
+async function manejarBorrar(usuario) {
+    if (eliminandoId !== null || usuario.id === usuarioActual?.id) return;
+
+    const confirmado = window.confirm(
+      `¿Seguro que querés eliminar a ${usuario.nombre} (${usuario.email})?`
+    );
+    if (!confirmado) return;
+
+    setEliminandoId(usuario.id);
     setError("");
 
-    const res = await borrarUsuario(id);
+    const res = await borrarUsuario(usuario.id);
     if (!res?.ok) {
       setError(res?.message || "No se pudo eliminar el usuario.");
     }
@@ -79,7 +85,7 @@ async function manejarBorrar(id) {
                     <button
                       className="btn-icono"
                       disabled={eliminandoId === u.id}
-                      onClick={() => manejarBorrar(u.id)}
+                      onClick={() => manejarBorrar(u)}
                     >
                       {eliminandoId === u.id ? "⏳" : "🗑️"}
                     </button>
