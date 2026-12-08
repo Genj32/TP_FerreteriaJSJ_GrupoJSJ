@@ -11,18 +11,17 @@ export function AdminUsuariosTab() {
   const [eliminandoId, setEliminandoId] = useState(null);
   const [error, setError] = useState("");
 
-  async function manejarBorrar(id) {
+async function manejarBorrar(id) {
     if (eliminandoId !== null || id === usuarioActual?.id) return;
     setEliminandoId(id);
     setError("");
 
-    try {
-      await borrarUsuario(id);
-    } catch (err) {
-      setError(err.message || "No se pudo eliminar el usuario.");
-    } finally {
-      setEliminandoId(null);
+    const res = await borrarUsuario(id);
+    if (!res?.ok) {
+      setError(res?.message || "No se pudo eliminar el usuario.");
     }
+
+    setEliminandoId(null);
   }
 
   return (
