@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext,useEffect ,useState } from "react";
 import { loginRequest, registerRequest } from "../services/authService";
 
 const AuthContext = createContext(null);
@@ -49,6 +49,12 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("usuario");
     setUsuario(null);
   }
+
+  useEffect(() => {
+    const manejarLogoutForzado = () => setUsuario(null);
+    window.addEventListener("auth:logout", manejarLogoutForzado);
+    return () => window.removeEventListener("auth:logout", manejarLogoutForzado);
+  }, []);
 
   return (
     <AuthContext.Provider value={{ usuario, login, registrar, logout }}>
