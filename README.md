@@ -48,7 +48,6 @@ La aplicación cubre el circuito completo de una ferretería: desde la compra on
 │   ├── app.js              # Configuración y arranque de Express
 │   └── db.js               # Pool de conexión a MySQL
 ├── frontend/
-│   ├── public/             # Imágenes de productos y logo
 │   └── src/
 │       ├── components/     # Componentes separados por módulo (admin, auth, carrito, layout, productos, ui, vendedor)
 │       ├── context/        # Estado global con React Context
