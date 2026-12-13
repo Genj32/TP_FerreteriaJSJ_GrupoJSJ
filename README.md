@@ -11,7 +11,7 @@ La aplicación cubre el circuito completo de una ferretería: desde la compra on
 * **Frontend:** React, React Router, Vite y CSS puro (tema oscuro).
 * **Backend:** Node.js con Express.
 * **Base de datos:** MySQL (`mysql2`).
-* **Autenticación y seguridad:** JWT (`accessToken` y `refreshToken`) con contraseñas hasheadas mediante `bcryptjs` y rutas protegidas por rol.
+* **Autenticación y seguridad:** JWT (`accessToken` y `refreshToken`) con contraseñas hasheadas mediante `bcrypt` y rutas protegidas por rol.
 
 ---
 
@@ -77,8 +77,8 @@ Abrí MySQL Workbench (o el cliente que uses).
       DB_USER=root
       DB_PASSWORD=tu_password
       DB_NAME=ferreteria_jsj
-      JWT_SECRET=tu_clave_secreta
-      JWT_REFRESH_SECRET=tu_clave_refresh
+      JWT_ACCESS_TOKEN_SECRET=tu_clave_secreta
+      JWT_REFRESH_TOKEN_SECRET=tu_clave_refresh
   
   * Iniciá el servidor:
       npm run dev
