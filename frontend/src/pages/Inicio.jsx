@@ -1,9 +1,17 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Inicio.css";
+import { useCarrito } from "../context/CarritoContext";
+
 
 export default function Inicio() {
   const { usuario, logout } = useAuth();
+  const { limpiarCarrito } = useCarrito();
+
+  function cerrarSesion() {
+    limpiarCarrito();
+    logout();
+  }
 
   const rutaPanel =
     usuario?.rol === "administrador"
@@ -23,7 +31,7 @@ export default function Inicio() {
           <Link to={rutaPanel} className="btn-inicio-primario">
             Ir a mi panel
           </Link>
-          <button onClick={logout} className="btn-inicio-secundario">
+          <button onClick={cerrarSesion} className="btn-inicio-secundario">
             Cerrar sesión
           </button>
         </div>
