@@ -1,47 +1,43 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+
+const CAMPOS_REGISTRO = [
+  { id: "reg-nombre", name: "nombre", label: "Nombre completo", type: "text", placeholder: "Ej: Martín Pérez", autoFocus: true },
+  { id: "reg-email", name: "email", label: "Email", type: "email", placeholder: "martin@email.com" },
+  { id: "reg-pass", name: "password", label: "Contraseña", type: "password", placeholder: "Mínimo 6 caracteres" },
+];
 
 export function ModalRegistro({ onClose, onRegistroExitoso }) {
   const { registrar } = useAuth();
-
-  const [nombre, setNombre] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [datos, setDatos] = useState({ nombre: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+
+  const handleChange = (e) => {
+    setDatos({ ...datos, [e.target.name]: e.target.value });
+  };
 
   async function manejarSubmit(e) {
     e.preventDefault();
     setError("");
 
-    const nombreLimpio = nombre.trim();
-    const emailLimpio = email.trim().toLowerCase();
-    const passLimpia = password.trim();
+    const nombre = datos.nombre.trim();
+    const email = datos.email.trim().toLowerCase();
+    const password = datos.password.trim();
 
-    if (!nombreLimpio || !emailLimpio || !passLimpia) {
-      setError("Completá todos los campos.");
-      return;
+    if (!nombre || !email || !password) {
+      return setError("Completá todos los campos.");
     }
-
-    if (passLimpia.length < 6) {
-      setError("La contraseña debe tener al menos 6 caracteres.");
-      return;
+    if (password.length < 6) {
+      return setError("La contraseña debe tener al menos 6 caracteres.");
     }
 
     setCargando(true);
-    const resultado = await registrar({
-      nombre: nombreLimpio,
-      email: emailLimpio,
-      password: passLimpia,
-    });
+    const resultado = await registrar({ nombre, email, password });
     setCargando(false);
 
-    if (!resultado.ok) {
-      setError(resultado.message);
-      return;
-    }
-
-    onRegistroExitoso(emailLimpio, passLimpia);
+    if (!resultado.ok) return setError(resultado.message);
+    onRegistroExitoso(email, password);
   }
 
   return (
@@ -53,33 +49,20 @@ export function ModalRegistro({ onClose, onRegistroExitoso }) {
       >
         <h3>Crear cuenta de cliente</h3>
 
-        <label htmlFor="reg-nombre">Nombre completo</label>
-        <input
-          id="reg-nombre"
-          type="text"
-          placeholder="Ej: Martín Pérez"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          autoFocus
-        />
-
-        <label htmlFor="reg-email">Email</label>
-        <input
-          id="reg-email"
-          type="email"
-          placeholder="martin@email.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <label htmlFor="reg-pass">Contraseña</label>
-        <input
-          id="reg-pass"
-          type="password"
-          placeholder="Mínimo 6 caracteres"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        {CAMPOS_REGISTRO.map(({ id, name, label, type, placeholder, autoFocus }) => (
+          <Fragment key={id}>
+            <label htmlFor={id}>{label}</label>
+            <input
+              id={id}
+              name={name}
+              type={type}
+              placeholder={placeholder}
+              value={datos[name]}
+              onChange={handleChange}
+              autoFocus={autoFocus}
+            />
+          </Fragment>
+        ))}
 
         {error && <p className="login-error">{error}</p>}
 
@@ -92,11 +75,7 @@ export function ModalRegistro({ onClose, onRegistroExitoso }) {
           >
             Cancelar
           </button>
-          <button
-            type="submit"
-            className="btn-modal-primario"
-            disabled={cargando}
-          >
+          <button type="submit" className="btn-modal-primario" disabled={cargando}>
             {cargando ? "Registrando..." : "Registrarme"}
           </button>
         </div>

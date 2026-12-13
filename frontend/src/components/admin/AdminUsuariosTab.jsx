@@ -4,14 +4,15 @@ import { useAuth } from "../../context/AuthContext";
 import { FormularioUsuario } from "./FormularioUsuario";
 
 export function AdminUsuariosTab() {
-  const { usuarios, borrarUsuario, setUsuarioEditando } = useUsuarios();
+  const { usuarios, borrarUsuario, usuarioEditando, setUsuarioEditando } =
+    useUsuarios();
   const { usuario: usuarioActual } = useAuth();
 
   const [mostrarForm, setMostrarForm] = useState(false);
   const [eliminandoId, setEliminandoId] = useState(null);
   const [error, setError] = useState("");
 
-async function manejarBorrar(usuario) {
+  async function manejarBorrar(usuario) {
     if (eliminandoId !== null || usuario.id === usuarioActual?.id) return;
 
     const confirmado = window.confirm(
@@ -47,7 +48,10 @@ async function manejarBorrar(usuario) {
       {error && <p className="login-error">{error}</p>}
 
       {mostrarForm && (
-        <FormularioUsuario onClose={() => setMostrarForm(false)} />
+        <FormularioUsuario
+          key={usuarioEditando?.id ?? "nuevo"}
+          onClose={() => setMostrarForm(false)}
+        />
       )}
 
       <table className="tabla-admin">
