@@ -66,6 +66,9 @@ async function eliminar(req, res) {
     }
     res.status(200).json({ mensaje: "Producto eliminado" });
   } catch (error) {
+    if (error.code === "ER_ROW_IS_REFERENCED_2") {
+      return res.status(409).json({ mensaje: "No se puede eliminar: el producto figura en pedidos" });
+    }
     res.status(500).json({ mensaje: "Error al eliminar el producto" });
   }
 }

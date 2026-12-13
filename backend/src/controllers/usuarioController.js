@@ -61,6 +61,9 @@ exports.eliminar = async (req, res) => {
     if (!eliminado) return res.status(404).json({ success: false, message: "El usuario no existe" });
     res.json({ success: true, message: "Usuario eliminado correctamente" });
   } catch (error) {
+    if (error.code === "ER_ROW_IS_REFERENCED_2") {
+      return res.status(409).json({ success: false, message: "No se puede eliminar: el usuario tiene pedidos" });
+    }
     res.status(500).json({ success: false, message: "Error al eliminar el usuario" });
   }
 };
