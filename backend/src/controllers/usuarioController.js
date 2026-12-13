@@ -43,6 +43,16 @@ exports.actualizar = async (req, res) => {
     return res.status(400).json({ success: false, message: validacion.message });
   }
 
+  if (
+    Number(req.params.id) === Number(req.user.id) &&
+    validacion.datos.rol !== "administrador"
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "No podés quitarte el rol de administrador",
+    });
+  }
+
   try {
     const actualizado = await usuarioModel.actualizar(req.params.id, validacion.datos);
     if (!actualizado) return res.status(404).json({ success: false, message: "El usuario no existe" });
@@ -56,6 +66,13 @@ exports.actualizar = async (req, res) => {
 };
 
 exports.eliminar = async (req, res) => {
+  if (Number(req.params.id) === Number(req.user.id)) {
+    return res.status(400).json({
+      success: false,
+      message: "No podés eliminar tu propia cuenta",
+    });
+  }
+
   try {
     const eliminado = await usuarioModel.eliminar(req.params.id);
     if (!eliminado) return res.status(404).json({ success: false, message: "El usuario no existe" });
