@@ -1,20 +1,9 @@
 export function CamposProducto({
-  nombre,
-  setNombre,
-  categoria,
-  setCategoria,
-  nuevaCategoria,
-  setNuevaCategoria,
-  usandoNuevaCat,
-  setUsandoNuevaCat,
-  categoriasExistentes,
-  precio,
-  setPrecio,
-  stock,
-  setStock,
-  imagen,
-  setImagen,
+  datos,
+  categorias,
   guardando,
+  onCampoChange,
+  onCategoriaChange,
 }) {
   return (
     <>
@@ -23,8 +12,8 @@ export function CamposProducto({
         id="prod-nombre"
         type="text"
         placeholder="Ej: Llave Francesa 10 pulgadas"
-        value={nombre}
-        onChange={(e) => setNombre(e.target.value)}
+        value={datos.nombre}
+        onChange={(e) => onCampoChange("nombre", e.target.value)}
         disabled={guardando}
         autoFocus
       />
@@ -32,18 +21,11 @@ export function CamposProducto({
       <label htmlFor="prod-categoria">Categoría</label>
       <select
         id="prod-categoria"
-        value={usandoNuevaCat ? "__nueva__" : categoria}
+        value={datos.usandoNuevaCat ? "__nueva__" : datos.categoria}
         disabled={guardando}
-        onChange={(e) => {
-          if (e.target.value === "__nueva__") {
-            setUsandoNuevaCat(true);
-          } else {
-            setUsandoNuevaCat(false);
-            setCategoria(e.target.value);
-          }
-        }}
+        onChange={(e) => onCategoriaChange(e.target.value)}
       >
-        {categoriasExistentes.map((cat) => (
+        {categorias.map((cat) => (
           <option key={cat} value={cat}>
             {cat}
           </option>
@@ -51,12 +33,12 @@ export function CamposProducto({
         <option value="__nueva__">+ Nueva categoría...</option>
       </select>
 
-      {usandoNuevaCat && (
+      {datos.usandoNuevaCat && (
         <input
           type="text"
           placeholder="Nombre de la nueva categoría"
-          value={nuevaCategoria}
-          onChange={(e) => setNuevaCategoria(e.target.value)}
+          value={datos.nuevaCategoria}
+          onChange={(e) => onCampoChange("nuevaCategoria", e.target.value)}
           disabled={guardando}
         />
       )}
@@ -68,8 +50,8 @@ export function CamposProducto({
         min="1"
         step="any"
         placeholder="Ej: 15000"
-        value={precio}
-        onChange={(e) => setPrecio(e.target.value)}
+        value={datos.precio}
+        onChange={(e) => onCampoChange("precio", e.target.value)}
         disabled={guardando}
       />
 
@@ -79,8 +61,8 @@ export function CamposProducto({
         type="number"
         min="0"
         placeholder="Ej: 20"
-        value={stock}
-        onChange={(e) => setStock(e.target.value)}
+        value={datos.stock}
+        onChange={(e) => onCampoChange("stock", e.target.value)}
         disabled={guardando}
       />
 
@@ -89,8 +71,8 @@ export function CamposProducto({
         id="prod-imagen"
         type="text"
         placeholder="/img/productos/ejemplo.png"
-        value={imagen}
-        onChange={(e) => setImagen(e.target.value)}
+        value={datos.imagen}
+        onChange={(e) => onCampoChange("imagen", e.target.value)}
         disabled={guardando}
       />
     </>

@@ -4,7 +4,8 @@ import { Formulario } from "../productos/Formulario";
 import { StockBadge } from "../ui/StockBadge";
 
 export function AdminProductosTab() {
-  const { productos, borrar, setProductoEditando } = useProductos();
+  const { productos, borrar, productoEditando, setProductoEditando } =
+    useProductos();
 
   const [mostrarForm, setMostrarForm] = useState(false);
   const [soloCritico, setSoloCritico] = useState(false);
@@ -56,7 +57,12 @@ export function AdminProductosTab() {
 
       {error && <p className="login-error">{error}</p>}
 
-      {mostrarForm && <Formulario onClose={() => setMostrarForm(false)} />}
+      {mostrarForm && (
+        <Formulario
+          key={productoEditando?.id ?? "nuevo"}
+          onClose={() => setMostrarForm(false)}
+        />
+      )}
 
       <table className="tabla-admin">
         <thead>
