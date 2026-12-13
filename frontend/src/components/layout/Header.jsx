@@ -14,7 +14,7 @@ export default function Header({ titulo }) {
     return (
         <header className="header-main">
             <div className="header-izq">
-                <div className="logo-jsj">JSJ</div>
+                <img src="/img/logo.png" alt="Ferretería JSJ" className="logo-jsj-img" />
                 <h2 className="header-titulo">{titulo}</h2>
             </div>
             <div className="header-der">
