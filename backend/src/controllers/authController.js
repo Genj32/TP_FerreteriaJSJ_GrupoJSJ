@@ -52,7 +52,7 @@ exports.iniciarSesion = async (req, res) => {
   }
 };
 
-exports.renovarToken = (req, res) => {
+exports.renovarToken = async (req, res) => {
   const token =
     extraerTokenBearer(req.headers.authorization) || req.body?.refreshToken;
 
@@ -60,10 +60,21 @@ exports.renovarToken = (req, res) => {
     return res.status(401).json({ success: false, message: "Token no proporcionado o formato inválido" });
   }
 
+  let payload;
   try {
-    const usuario = jwt.verify(token, process.env.JWT_REFRESH_TOKEN_SECRET);
-    res.json({ success: true, accessToken: generarAccessToken(usuario) });
+    payload = jwt.verify(token, process.env.JWT_REFRESH_TOKEN_SECRET);
   } catch (error) {
-    res.status(401).json({ success: false, message: "Refresh token inválido o expirado" });
+    return res.status(401).json({ success: false, message: "Refresh token inválido o expirado" });
+  }
+
+  try {
+    const usuarioActual = await usuarioModel.buscarPorId(payload.id);
+    if (!usuarioActual) {
+      return res.status(401).json({ success: false, message: "El usuario ya no existe" });
+    }
+
+    res.json({ success: true, accessToken: generarAccessToken(usuarioActual) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Error al renovar el token" });
   }
 };
