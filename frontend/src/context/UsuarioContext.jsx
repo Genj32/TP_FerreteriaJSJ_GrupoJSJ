@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
 import {
   obtenerUsuariosRequest,
@@ -15,25 +15,39 @@ export function UsuarioProvider({ children }) {
   const [usuarioEditando, setUsuarioEditando] = useState(null);
   const [cargando, setCargando] = useState(false);
 
-async function cargarUsuarios() {
-  setCargando(true);
-  try {
-    const data = await obtenerUsuariosRequest();
-    setUsuarios(Array.isArray(data) ? data : data.results || data.usuarios || []);
-  } catch (error) {
-    console.error("Error al cargar usuarios:", error.message);
-  } finally {
-    setCargando(false);
-  }
-}
+  const esAdmin = usuario?.rol === "administrador";
+
+  const cargarUsuarios = useCallback(async () => {
+    setCargando(true);
+    try {
+      const data = await obtenerUsuariosRequest();
+      setUsuarios(Array.isArray(data) ? data : data.results || data.usuarios || []);
+    } catch (error) {
+      console.error("Error al cargar usuarios:", error.message);
+    } finally {
+      setCargando(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (usuario?.rol === "administrador") {
-      cargarUsuarios();
-    } else {
-      setUsuarios([]);
-    }
-  }, [usuario]);
+    if (!esAdmin) return;
+    let activo = true;
+    obtenerUsuariosRequest()
+      .then((data) => {
+        if (activo) {
+          setUsuarios(Array.isArray(data) ? data : data.results || data.usuarios || []);
+        }
+      })
+      .catch((error) => {
+        console.error("Error al cargar usuarios:", error.message);
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [esAdmin]);
 
   async function crearUsuario(nuevoUsuario) {
     try {
@@ -69,7 +83,7 @@ async function cargarUsuarios() {
   return (
     <UsuarioContext.Provider
       value={{
-        usuarios,
+        usuarios: esAdmin ? usuarios : [],
         cargando,
         cargarUsuarios,
         crearUsuario,

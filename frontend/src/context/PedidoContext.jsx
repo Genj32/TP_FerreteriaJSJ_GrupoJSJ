@@ -5,7 +5,6 @@ import { useAuth } from "./AuthContext";
 
 const PedidoContext = createContext(null);
 
-// Convierte un pedido de la API al formato que usan las pantallas
 function adaptarPedido(p) {
   return {
     ...p,
@@ -18,34 +17,47 @@ function adaptarPedido(p) {
       minute: "2-digit",
       hour12: false,
     }),
-       items: p.items.map((i) => ({ ...i, id: i.producto_id, precio: Number(i.precio_unitario) })),
+    items: p.items.map((i) => ({ ...i, id: i.producto_id, precio: Number(i.precio_unitario) })),
   };
 }
 
 export function PedidoProvider({ children }) {
   const [pedidos, setPedidos] = useState([]);
-
-    const { usuario } = useAuth();
+  const { usuario } = useAuth();
   const { pathname } = useLocation();
 
+  const obtenerPedidosApi = useCallback(async (user) => {
+    const veTodos = user.rol === "vendedor" || user.rol === "administrador";
+    const data = await apiFetch(veTodos ? "/pedidos" : "/pedidos/mios");
+    return data.map(adaptarPedido);
+  }, []);
+
   const cargarPedidos = useCallback(async () => {
-    if (!usuario) {
-      setPedidos([]);
-      return;
-    }
-    const veTodos = usuario.rol === "vendedor" || usuario.rol === "administrador";
+    if (!usuario) return;
     try {
-      const data = await apiFetch(veTodos ? "/pedidos" : "/pedidos/mios");
-      setPedidos(data.map(adaptarPedido));
+      const lista = await obtenerPedidosApi(usuario);
+      setPedidos(lista);
     } catch (error) {
       console.error("Error al cargar pedidos", error);
       setPedidos([]);
     }
-  }, [usuario]);
+  }, [usuario, obtenerPedidosApi]);
 
   useEffect(() => {
-    cargarPedidos();
-  }, [cargarPedidos, pathname]);
+    if (!usuario) return;
+    let activo = true;
+    obtenerPedidosApi(usuario)
+      .then((lista) => {
+        if (activo) setPedidos(lista);
+      })
+      .catch((error) => {
+        console.error("Error al cargar pedidos", error);
+        if (activo) setPedidos([]);
+      });
+    return () => {
+      activo = false;
+    };
+  }, [usuario, pathname, obtenerPedidosApi]);
 
   async function crearPedido(carrito) {
     await apiFetch("/pedidos", {
@@ -56,6 +68,7 @@ export function PedidoProvider({ children }) {
     });
     await cargarPedidos();
   }
+
   async function cambiarEstado(id, nuevoEstado) {
     const accion = nuevoEstado === "confirmado" ? "confirmar" : "rechazar";
     await apiFetch(`/pedidos/${id}/${accion}`, { method: "PUT" });
@@ -76,7 +89,14 @@ export function PedidoProvider({ children }) {
   }
 
   return (
-    <PedidoContext.Provider value={{ pedidos, crearPedido, cambiarEstado, venderEnMostrador }}>
+    <PedidoContext.Provider
+      value={{
+        pedidos: usuario ? pedidos : [],
+        crearPedido,
+        cambiarEstado,
+        venderEnMostrador,
+      }}
+    >
       {children}
     </PedidoContext.Provider>
   );

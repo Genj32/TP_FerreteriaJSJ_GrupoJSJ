@@ -9,7 +9,7 @@ export function ProductoProvider({ children }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  const cargarProductos = useCallback(async () => {
+  const recargarProductos = useCallback(async () => {
     setCargando(true);
     setError("");
     try {
@@ -23,8 +23,24 @@ export function ProductoProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    cargarProductos();
-  }, [cargarProductos]);
+    let activo = true;
+    apiFetch("/productos")
+      .then((data) => {
+        if (activo) {
+          setProductos(Array.isArray(data) ? data : []);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (activo) setError(err.message || "Error al cargar los productos");
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   async function crear(productoNuevo) {
     const creado = await apiFetch("/productos", {
@@ -63,7 +79,7 @@ export function ProductoProvider({ children }) {
         productos,
         cargando,
         error,
-        recargarProductos: cargarProductos,
+        recargarProductos,
         crear,
         borrar,
         editar,
