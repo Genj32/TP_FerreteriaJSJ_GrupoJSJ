@@ -69,7 +69,7 @@ export async function apiFetch(endpoint, options = {}, esReintento = false) {
       limpiarSesion();
     }
     throw new Error(
-      data.message || data.error || `Error en la petición (${response.status})`
+      data.message || data.mensaje || data.error || `Error en la petición (${response.status})`
     );
   }
 
